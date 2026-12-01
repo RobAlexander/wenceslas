@@ -167,6 +167,16 @@ function caption(ctx, str, y, color = PAL.w) {
 /** @param {ScreenEnv} env @param {string} keyboard @param {string} touch */
 const say = (env, keyboard, touch) => (env.input.st.lastDevice === 'touch' ? touch : keyboard);
 
+// The name of the first key bound to a function, or '' if it has none.
+/** @param {ScreenEnv} env @param {string} id */
+const boundKey = (env, id) => {
+  const code = env.scores.keyBindings()[id]?.find(Boolean);
+  return code ? keyName(code) : '';
+};
+
+// Prompts never offer Esc. It still pauses and goes back, but in fullscreen some browsers take it to leave fullscreen
+// instead (Firefox, Safari), so each prompt names another way: the pause key, a BACK item, or a click.
+
 /** @param {number} t */
 function blink(t, rate = 2) { return Math.floor(t * rate) % 2 === 0; }
 
@@ -401,7 +411,7 @@ function keysPanel(env) {
       }
       const y0 = rowY(rows - 1) + 20;
       caption(ctx, say(env,
-        listening ? 'PRESS THE KEY YOU WANT    ESC TO CANCEL' : 'ENTER TO CHANGE A KEY    BACKSPACE TO CLEAR    ESC TO GO BACK',
+        listening ? 'PRESS THE KEY YOU WANT    CLICK TO CANCEL' : 'ENTER TO CHANGE A KEY    BACKSPACE TO CLEAR    CHOOSE BACK TO RETURN',
         'THESE ARE KEYBOARD KEYS    TAP BACK TO RETURN'), y0, PAL.n);
       if (note) caption(ctx, note, y0 + 14, PAL.y);
     },
@@ -551,7 +561,7 @@ function controlLines(env) {
   return [
     first(['up', 'left', 'down', 'right']) + ' TO MOVE, MOUSE TO AIM, CLICK TO SWING.',
     first(['atkN', 'atkS', 'atkW', 'atkE'], '/') + ' SWING THE SWORD THAT WAY' + (diagonals ? ', AND SO DO THE DIAGONAL KEYS.' : '.'),
-    'ESC OR ' + first(['pause']) + ' PAUSES, ' + first(['mute']) + ' MUTES, ' + first(['fullscreen']) + ' GOES FULLSCREEN. KEYS CAN BE CHANGED IN OPTIONS.',
+    (boundKey(env, 'pause') ? boundKey(env, 'pause') + ' PAUSES, ' : '') + first(['mute']) + ' MUTES, ' + first(['fullscreen']) + ' GOES FULLSCREEN. KEYS CAN BE CHANGED IN OPTIONS.',
   ];
 }
 
@@ -653,7 +663,12 @@ function pauseScreen(env) {
     drawText(ctx, options.active ? 'OPTIONS' : 'PAUSED', W / 2, 100, PAL.y, { scale: 3, align: 'center' });
     if (options.active) options.draw(ctx, t);
     else menu.draw(ctx, t);
-    drawText(ctx, say(env, options.active ? 'ESC TO GO BACK    M TO MUTE' : 'ESC TO RESUME    M TO MUTE', options.active ? 'TAP BACK TO RETURN' : 'TAP RESUME TO CONTINUE'), W / 2, 212, PAL.n, { align: 'center' });
+    const pause = boundKey(env, 'pause'), mute = boundKey(env, 'mute');
+    const keyboard = [
+      options.active ? 'CHOOSE BACK TO RETURN' : pause ? pause + ' TO RESUME' : 'CHOOSE RESUME TO CONTINUE',
+      mute ? mute + ' TO MUTE' : '',
+    ].filter(Boolean).join('    ');
+    drawText(ctx, say(env, keyboard, options.active ? 'TAP BACK TO RETURN' : 'TAP RESUME TO CONTINUE'), W / 2, 212, PAL.n, { align: 'center' });
   }
 
   return { overlay: true, enter, update, draw };

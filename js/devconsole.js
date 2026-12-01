@@ -111,7 +111,7 @@ export function createConsole({ input, commands }) {
     ctx.fillRect(0, 0, W, BOX_H);
     ctx.fillStyle = PAL.y;
     ctx.fillRect(0, BOX_H, W, 1);
-    drawText(ctx, 'DEV CONSOLE   HELP LISTS COMMANDS   ` OR ESC CLOSES', W - 6, 4, PAL.N, { align: 'right', shadow: false });
+    drawText(ctx, 'DEV CONSOLE   HELP LISTS COMMANDS   ` CLOSES', W - 6, 4, PAL.N, { align: 'right', shadow: false });
     const shown = c.log.slice(-SHOWN);
     shown.forEach((l, i) => {
       const y = BOX_H - 20 - (shown.length - i) * LH;
