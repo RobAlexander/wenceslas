@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Turns a MIDI file into the note list the game plays as a "stinger" (a short phrase over the music).
 //
-//   node tools/midi-to-stinger.mjs frosty-arrive.mid
+//   node tools/midi-to-stinger.mjs audio/frosty-arrive.mid
 //
 // Prints a JavaScript object to paste into STINGERS in js/music-data.js:
 //   { bpm, notes: [[midi note, start in beats, length in beats, velocity 0-127], ...] }

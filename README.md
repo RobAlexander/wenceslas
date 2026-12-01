@@ -92,7 +92,7 @@ Sound starts at the first key press or click, because browsers don't allow it so
   Stages change only at phrase boundaries, and without progress the music keeps looping at its current stage.
 - **Stingers and the boss themes:** a stinger is a short phrase played once over the music (`STINGERS` in
   `js/music-data.js`), made from a MIDI file with `node tools/midi-to-stinger.mjs file.mid`. Each boss's arrival
-  stinger comes from a MIDI file in the project root (`frosty-arrive.mid`, `mary.mid`, `boleslaus.mid`, `nicholas.mid`).
+  stinger comes from a MIDI file in `audio/` (`frosty-arrive.mid`, `mary.mid`, `boleslaus.mid`, `nicholas.mid`).
   When a boss arrives the night's music cuts, the stinger plays alone, and that boss's own theme (`BOSS_SONG` for
   Frosty, `MARY_SONG`, `BOLESLAUS_SONG` and `NICHOLAS_SONG`) begins just as it ends. Each theme is built from its
   stinger's figure (its first phrase is the same notes, an octave up, or as written for St Nicholas) at the stinger's
