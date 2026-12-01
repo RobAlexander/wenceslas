@@ -22,7 +22,8 @@ Optional URL parameters for testing, ignored in normal play:
 WASD to move, mouse to aim, left-click to swing. The arrow keys swing the sword up, down, left and right, and the numeric
 keypad swings it in all eight directions (7 8 9 / 4 6 / 1 2 3; 5 or 0 swings where you are already aiming, as Space does).
 Hold a swing key to keep swinging; two together, such as up and right, point diagonally. Esc or P to pause. F toggles
-fullscreen, M mutes (and remembers it).
+fullscreen, M mutes (and remembers it). In fullscreen on Chrome and Edge, Esc still pauses and goes back: hold Esc (or
+press F) to leave fullscreen. Other browsers leave fullscreen on any press of Esc, which a page can't prevent.
 **Options, then Keys** lets you change every one of these keys, with up to three keys for each function (Enter or a click
 on a slot, then press the new key; Backspace clears a slot; a key can only do one thing, so giving it a new job takes it
 from the old one). Esc and the backquote key can't be used, and the menus always use the arrow keys, W/S, Enter, Space and

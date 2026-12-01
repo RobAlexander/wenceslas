@@ -85,6 +85,16 @@ function enterFullscreen() {
   } catch { /* not allowed here */ }
 }
 
+// In fullscreen, ask the browser to give Esc to the game (Keyboard Lock API: Chrome and Edge, over https or
+// localhost), so Esc pauses and goes back as usual instead of leaving fullscreen. The browser then leaves fullscreen
+// on a long press of Esc, and says so itself. Elsewhere any Esc leaves fullscreen, which a page can't change.
+document.addEventListener('fullscreenchange', () => {
+  const kb = globalThis.navigator?.keyboard;
+  if (!kb) return;
+  if (document.fullscreenElement) kb.lock(['Escape']).catch(() => {});
+  else kb.unlock();
+});
+
 // A phone held upright: the page shows a "rotate your device" notice, and play pauses.
 const portraitTouch = () => innerHeight > innerWidth && !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 

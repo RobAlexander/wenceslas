@@ -10,7 +10,7 @@
     "noImplicitAny": false,
     "types": ["node"]
   },
-  "include": ["*.mjs", "../js/**/*.js"],
+  "include": ["*.mjs", "../js/**/*.js", "../types/*.d.ts"],
   // Not checked yet, each because it fakes big browser objects that can't satisfy the real types without `any`:
   //   audio.mjs, music.mjs   a fake AudioContext, and setInterval / setTimeout replaced to run the music by hand
   //   boot.mjs               a fake window with AudioContext, fetch, matchMedia and a canvas

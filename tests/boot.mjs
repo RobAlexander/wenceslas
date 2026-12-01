@@ -9,6 +9,7 @@ import { SFX } from '../js/audio.js';
 
 const handlers = {};            // window-level listeners
 const canvasHandlers = {};      // canvas listeners
+const docHandlers = {};         // document listeners
 let now = 0, raf = null, fullscreenCalls = 0, padNow = null;
 const on = (store) => (type, fn) => (store[type] ||= []).push(fn);
 const canvas = Object.assign(createCanvas(640, 360), {
@@ -21,7 +22,7 @@ Object.assign(globalThis, {
   location: { search: '' }, addEventListener: on(handlers),
   requestAnimationFrame: (cb) => { raf = cb; },
   document: {
-    hidden: false, addEventListener() {}, getElementById: () => canvas,
+    hidden: false, addEventListener: on(docHandlers), getElementById: () => canvas, fullscreenElement: null,
     body: { classList: { toggle: (name, on) => { bodyClasses[on ? 'add' : 'delete'](name); } } },
     documentElement: { requestFullscreen: () => { fullscreenCalls++; return Promise.resolve(); } },
     createElement: (t) => (t === 'canvas' ? createCanvas(1, 1) : {}),
@@ -43,7 +44,14 @@ globalThis.AudioContext = class {
 };
 globalThis.fetch = async (url) => ({ ok: true, arrayBuffer: async () => new TextEncoder().encode(String(url)).buffer });
 const sfxPlayed = () => audioLog.started.filter((s) => s.buffer?.sfx).map((s) => s.buffer.sfx);
-Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [padNow] }, configurable: true });
+const keyboardLock = [];   // calls to the Keyboard Lock API: ['lock', keys] or ['unlock']
+Object.defineProperty(globalThis, 'navigator', {
+  value: {
+    getGamepads: () => [padNow],
+    keyboard: { lock: (keys) => { keyboardLock.push(['lock', keys]); return Promise.resolve(); }, unlock: () => { keyboardLock.push(['unlock']); } },
+  },
+  configurable: true,
+});
 Object.defineProperty(globalThis, 'performance', { value: { now: () => now }, configurable: true });
 // An in-memory localStorage, as in a browser. Node 25+ has its own, which warns
 // and returns undefined unless given --localstorage-file.
@@ -103,6 +111,12 @@ secs(0.2);
 
 // F toggles fullscreen
 key('KeyF'); assert.equal(fullscreenCalls, 1);
+// once fullscreen, Esc is asked for (so the browser wants a long press to leave), and given back after
+const fullscreen = (el) => { globalThis.document.fullscreenElement = el; fire(docHandlers, 'fullscreenchange'); };
+fullscreen(globalThis.document.documentElement);
+assert.deepEqual(keyboardLock, [['lock', ['Escape']]], 'fullscreen locks Esc only');
+fullscreen(null);
+assert.deepEqual(keyboardLock.at(-1), ['unlock'], 'leaving fullscreen unlocks it');
 assert.equal(audioLog.contexts, 1, 'a key press starts audio');
 // M mutes and unmutes
 key('KeyM'); assert.equal(game.audio.muted, true);
